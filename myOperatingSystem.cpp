@@ -2,6 +2,14 @@
 #include<vector>
 using namespace std;
 
+struct memoryBlock{
+    int blockID;
+    int size;
+    int processID;
+    bool allocated;
+};
+vector<memoryBlock>memoryBlocks;
+
 struct Process{
     int pid;
     string name;
@@ -233,8 +241,105 @@ void cpuScheduling(){
     }while(choice != 4);
 }
 
+//INITIALISING MEMORY BLOCKS
+void initialiseMemory(){
+    memoryBlock block1 = {1, 100, -1,false};
+    memoryBlock block2 = {2, 300, -1,false};
+    memoryBlock block3 = {3, 400, -1,false};
+
+    memoryBlocks.push_back(block1);
+    memoryBlocks.push_back(block2);
+    memoryBlocks.push_back(block3);
+}
+
+//MEMORY ALLOCATION FUNCTION
+void allocateMemory(){
+    int pid;
+    int requestedSize;
+
+    cout<<"\nEnter Process ID: ";
+    cin>>pid;
+    cout<<"\nEnter Memory Required: ";
+    cin>>requestedSize;
+
+    for(int i=0;i<memoryBlocks.size();i++){
+        if(memoryBlocks[i].allocated == false && memoryBlocks[i].size >= requestedSize){
+            memoryBlocks[i].allocated == true;
+            memoryBlocks[i].processID = pid;
+
+            cout<<"\nMemory allocated Successfully!"<<endl;
+            cout<<"Block ID: "<<memoryBlocks[i].blockID<<endl;
+            return;
+        }
+    }
+    cout<<"Memory allocation failed!"<<endl;
+}
+//MEMORY DEALLOCATION
+void deallocateMemory(){
+    int pid;
+    cout<<"Enter Process ID: ";
+    cin>>pid;
+
+    for(int i = 0;i<memoryBlocks.size();i++){
+        if(memoryBlocks[i].processID == pid){
+            memoryBlocks[i].allocated == false;
+            memoryBlocks[i].processID = -1;
+            cout<<"Memory deallocated successfully!"<<endl;
+            return;
+        }
+    }
+    cout<<"\nProcess Not Found in memory."<<endl;
+}
+//DISPLAYING MEMORY STATUS
+void displayMemory(){
+    cout<<"\n-----Memory Status-----\n";
+    for(int i=0;i<memoryBlocks.size();i++){
+        cout<<"\nMemory Block Id: "<<memoryBlocks[i].blockID<<endl;
+        cout<<"\nMemory Size: "<<memoryBlocks[i].size<<"KB"<<endl;
+
+        if(memoryBlocks[i].allocated == true){
+            cout<<"Status: Allocated"<<endl;
+            cout<<"Process ID: "<<memoryBlocks[i].processID<<endl;
+        }
+        else{
+            cout<<"Status: Free"<<endl;
+        }
+
+    }
+}
+//MEMORY MANAGEMENT MENU
+void memoryManagement(){
+    int choice;
+    do{
+        cout<<"\n----MEMORY MANAGEMENT----\n";
+        cout<<"1.Allocate Memory\n";
+        cout<<"2.Deallocate Memory\n";
+        cout<<"3.Display Memory Status\n";
+        cout<<"4.Return to Main Menu\n";
+
+        cout<<"Enter choice: ";
+        cin>>choice;
+
+        switch(choice){
+            case 1:allocateMemory();
+            break;
+            case 2:deallocateMemory();
+            break;
+            case 3:displayMemory();
+            break;
+            case 4:
+                cout<<"Returning to Main Menu....\n";
+                break;
+
+            default:
+                cout<<"Invalid choice!\n";
+        }
+    }while(choice != 4);
+}
 //MAIN FUNCTION
 int main(){
+
+        initialiseMemory();
         int choice;
         cout<<"-------------------------------------------"<<endl;
         cout<<"------------------WELCOME TO MiniOS----------------"<<endl;
@@ -249,7 +354,7 @@ int main(){
                 break;
                 case 2: cpuScheduling();
                 break;
-                case 3: cout<<"\nMemory Management Selected"<<endl;
+                case 3: memoryManagement();
                 break;
                 case 4: cout<<"\nDeadlock Management Selected"<<endl;
                 break;
