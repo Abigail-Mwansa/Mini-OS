@@ -2,6 +2,17 @@
 #include<vector>
 using namespace std;
 
+struct ResourceInfo{
+    int pid;
+    int allocatedA;
+    int allocatedB;
+    int requestA;
+    int requestB;
+};
+vector<ResourceInfo>resourceTable;
+int availableA = 0;
+int availableB = 0;
+
 struct memoryBlock{
     int blockID;
     int size;
@@ -84,7 +95,7 @@ void processManagement(){
         break;
         default: cout<<"\nInvalid choice Please Try Again."<<endl;
         }
-    }while(choice =! 3);
+    }while(choice != 3);
 }
 //function to display the main menu
 void displayMenu(){
@@ -336,11 +347,116 @@ void memoryManagement(){
         }
     }while(choice != 4);
 }
+//THE PROCESS RESOURCE INFORMATION
+void enterResourceInfo(){
+    ResourceInfo newInfo;
+
+    cout<<"Enter Process ID: ";
+    cin>>newInfo.pid;
+    cout<<"Enter allocated Resource A: ";
+    cin>>newInfo.allocatedA;
+    cout<<"Enter allocated Resource B: ";
+    cin>>newInfo.allocatedB;
+    cout<<"Enter Requested for Resource A: ";
+    cin>>newInfo.requestA;
+    cout<<"Enter Requested for Resource B: ";
+    cin>>newInfo.requestB;
+
+    resourceTable.push_back(newInfo);
+
+    cout<<"Resource Information Added Successfully!"<<endl;
+}
+//SETTING AVAILABLE RESOURCES
+void setAvailableResources(){
+    cout<<"Enter available Resource A: ";
+    cin>>availableA;
+    cout<<"Enter available Resource B: ";
+    cin>>availableB;
+    cout<<"Available Resources Updated!"<<endl;
+}
+//DISPLAYING THE RESOURCE INFORMATION
+void displayResourceInfo(){
+    cout<<"\n-------THE RESOURCES INFORMATION-------\n";
+    for(int i = 0;i<resourceTable.size();i++){
+        cout<<"Process ID: "<<resourceTable[i].pid<<endl;
+        cout<<"Allocated A: "<<resourceTable[i].allocatedA<<endl;
+        cout<<"Allocated B: "<<resourceTable[i].allocatedB<<endl;
+        cout<<"Requested A: "<<resourceTable[i].requestA<<endl;
+        cout<<"Requested B: "<<resourceTable[i].requestB<<endl;
+        cout<<endl;
+
+    }
+    cout<<"Available A: "<<availableA<<endl;
+    cout<<"Available B: "<<availableB<<endl;
+}
+//DETECTING DEADLOCK
+void detectDeadlock(){
+    if(resourceTable.empty()){
+        cout<<"No process resource information available!"<<endl;
+    }
+    int workA = availableA;
+    int workB = availableB;
+    vector<bool>finished(resourceTable.size(), false);
+    bool progress = true;
+
+    while(progress == true){
+        progress = false;
+        for(int i = 0;i<resourceTable.size();i++){
+            if(finished[i] == false && resourceTable[i].requestA <= workA && resourceTable[i].requestB <= workB){
+                workA += resourceTable[i].allocatedA;
+                workB += resourceTable[i].allocatedB;
+
+                finished[i] = true;
+                progress = true;
+                cout<<"Process "<<resourceTable[i].pid<<" can complete."<<endl;
+            }
+        }
+    }
+    bool deadlockFound = false;
+
+    for(int i = 0;i<resourceTable.size();i++){
+        if(finished[i] == false){
+            cout<<"Process "<<resourceTable[i].pid<<" is deadlocked."<<endl;
+            deadlockFound = true;
+        }
+    }
+    if(deadlockFound == false){
+        cout<<"No deadlock detected! "<<endl;
+    }
+}
+//DEADLOCK MANAGEMENT MENU
+void deadlockManagement(){
+    int choice;
+    do{
+        cout<<"\n=====DEADLOCK MANAGEMENT=====\n";
+        cout<<"1.Enter Process Resource Information\n";
+        cout<<"2.Set Available Resources\n";
+        cout<<"3.Display Resource Information\n";
+        cout<<"4.Detect Deadlock\n";
+        cout<<"5.Return to Main Menu\n";
+        cout<<"Enter Choice: ";
+        cin>>choice;
+         switch(choice){
+             case 1: enterResourceInfo();
+             break;
+             case 2: setAvailableResources();
+             break;
+             case 3: displayResourceInfo();
+             break;
+             case 4: detectDeadlock();
+             break;
+             case 5: cout<<"Returning to main menu....."<<endl;
+             break;
+             default: cout<<"Invalid choice!"<<endl;
+         }
+    }while(choice != 5);
+}
 //MAIN FUNCTION
 int main(){
 
         initialiseMemory();
         int choice;
+
         cout<<"-------------------------------------------"<<endl;
         cout<<"------------------WELCOME TO MiniOS----------------"<<endl;
         cout<<"-----------------OPERATING SYSTEM SIMULATOR---------"<<endl;
@@ -356,7 +472,7 @@ int main(){
                 break;
                 case 3: memoryManagement();
                 break;
-                case 4: cout<<"\nDeadlock Management Selected"<<endl;
+                case 4: deadlockManagement();
                 break;
                 case 5: cout<<"\nFile Management Selected"<<endl;
                 break;
