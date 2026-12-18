@@ -1,6 +1,25 @@
 #include<iostream>
 #include<vector>
+#include<fstream>
 using namespace std;
+
+struct File{
+    int fileID;
+    string fileName;
+    int fileSize;
+};
+vector<File> files;
+int nextFileID = 1;
+
+struct IODevice{
+    int deviceID;
+    string deviceName;
+    string deviceType;
+    string status;
+    int processID;
+};
+vector<IODevice> ioDevices;
+int nextDeviceID = 1;
 
 struct ResourceInfo{
     int pid;
@@ -451,6 +470,227 @@ void deadlockManagement(){
          }
     }while(choice != 5);
 }
+//FILE FUNCTION
+void createFile(){
+    File newFile;
+    newFile.fileID = nextFileID;
+
+    cout<<"Enter file name: ";
+    cin>>newFile.fileName;
+
+    cout<<"Enter file size: ";
+    cin>>newFile.fileSize;
+
+    if(newFile.fileSize <= 0){
+        cout<<"Invalid file size!"<<endl;
+    }
+    files.push_back(newFile);
+
+    nextFileID++;
+
+    cout<<"Files Created Successfully!"<<endl;
+}
+//FUNCTION FOR DISPLAYING FILES
+void displayFiles(){
+    if(files.empty()){
+        cout<<"No files available!"<<endl;
+    }
+    cout<<"\n-----FILE LIST------"<<endl;
+    for(int i= 0;i<files.size();i++){
+        cout<<"Enter the File ID: "<<files[i].fileID<<endl;
+        cout<<"Enter the File Name: "<<files[i].fileName<<endl;
+        cout<<"Enter the Size of the File: "<<files[i].fileSize<<endl;
+        cout<<"________________________________________________________"<<endl;
+    }
+}
+
+//FUNCTION FOR SEARCHING FOR A FILE
+void searchFile(){
+    int searchID;
+    bool found = false;
+
+    cout<<"Enter File ID to search for: ";
+    cin>>searchID;
+
+    for(int i = 0;i<files.size();i++){
+        if(files[i].fileID == searchID){
+            cout<<"\nFile Found!"<<endl;
+            cout<<"File ID: "<<files[i].fileID<<endl;
+            cout<<"File Name: "<<files[i].fileName<<endl;
+            cout<<"File Size: "<<files[i].fileSize<<endl;
+
+            found = true;
+            break;
+        }
+    }
+    if(found == false){
+       cout<<"File Not Found!"<<endl;
+    }
+}
+//FUNCTION FOR DELETING FILES
+void deleteFile(){
+    int deleteID;
+    bool found = false;
+
+    cout<<"Enter File ID to delete: ";
+    cin>>deleteID;
+    for(int i = 0;i<files.size();i++){
+        if(files[i].fileID == deleteID){
+            files.erase(files.begin() + i);
+            cout<<"File deleted successfully!"<<endl;
+
+            found = true;
+            break;
+        }
+    }
+    if(found == false){
+        cout<<"File not found!"<<endl;
+    }
+}
+
+//THE FILE MANAGEMENT MENU
+void fileManagement(){
+    int choice;
+    do{
+        cout<<"\n-------------FILE MANAGEMENT---------------"<<endl;
+        cout<<"1. Create File"<<endl;
+        cout<<"2. Display Files"<<endl;
+        cout<<"3. Search File"<<endl;
+        cout<<"4. Delete File"<<endl;
+        cout<<"5. Return to Main Menu"<<endl;
+
+        cout<<"Enter your choice: ";
+        cin>>choice;
+        switch(choice){
+            case 1: createFile();
+            break;
+            case 2: displayFiles();
+            break;
+            case 3: searchFile();
+            break;
+            case 4: deleteFile();
+            break;
+            default:
+                cout<<"Invalid Choice!"<<endl;
+        }
+    }while(choice != 4);
+}
+//ADD I/O DEVICE FUNCTION
+void addIODevice(){
+    IODevice newDevice;
+    newDevice.deviceID = nextDeviceID;
+
+    cout<<"Enter device name: ";
+    cin>>newDevice.deviceName;
+    cout<<"Enter device type(Input/Output): ";
+    cin>>newDevice.deviceType;
+    newDevice.status = "Available";
+    newDevice.processID = -1;
+
+    ioDevices.push_back(newDevice);
+    nextDeviceID++;
+
+    cout<<"I/O Device added successfully!"<<endl;
+}
+//DISPLAYING IO DEVICE FUNCTION
+void displayIODevice(){
+    if(ioDevices.empty()){
+        cout<<"No I/O device registered!"<<endl;
+    }
+    cout<<"======REGISTERED I/O DEVICES=========="<<endl;
+    for(int i=0;i<ioDevices.size();i++){
+        cout<<"Device ID: "<<ioDevices[i].deviceID<<endl;
+        cout<<"Device Name: "<<ioDevices[i].deviceName<<endl;
+        cout<<"Device Type: "<<ioDevices[i].deviceType<<endl;
+        cout<<"Status: "<<ioDevices[i].status<<endl;
+        cout<<"Process ID: "<<ioDevices[i].processID<<endl;
+
+        cout<<"_____________________________________________"<<endl;
+    }
+}
+//THE REQUESTING I/O OPERATION FUNCTION
+void requestIO(){
+    int deviceID;
+    int pid;
+
+    cout<<"Enter Device ID: ";
+    cin>>deviceID;
+
+    cout<<"Enter Process ID: ";
+    cin>>pid;
+
+    bool found = false;
+    for(int i = 0;i<ioDevices.size();i++){
+        if(ioDevices[i].deviceID == deviceID){
+            found = true;
+            if(ioDevices[i].status == "Available"){
+                ioDevices[i].status = "Busy";
+                ioDevices[i].processID = pid;
+                cout<<"I/O request successful!"<<endl;
+                cout<<"Device assigned to process"<<pid<<endl;
+            }
+            else{
+                cout<<"Device is Currently busy!"<<endl;
+            }
+            break;
+        }
+    }
+    if(found == false){
+            cout<<"Device not found!"<<endl;
+    }
+}
+//FUNCTION FOR COMPLETE IO
+void completeIO(){
+    int deviceID;
+
+    cout<<"Enter Device ID: ";
+    cin>>deviceID;
+
+    bool found = false;
+    for(int i=0;i<ioDevices.size();i++){
+        if(ioDevices[i].deviceID == deviceID){
+            found = true;
+            if(ioDevices[i].status == "Busy"){
+                cout<<"I/O operation completed for process"<<ioDevices[i].processID<<endl;
+                ioDevices[i].status = "Available";
+                ioDevices[i].processID = -1;
+                cout<<"Device is now available!"<<endl;
+            }
+            else{
+                cout<<"Device is already available!"<<endl;
+            }
+            break;
+        }
+    }
+    if(found == false){
+        cout<<"Device not found!"<<endl;
+    }
+}
+//IO MANAGEMENT MENU
+void ioManagement(){
+    int choice;
+    do{
+        cout<<"\n===============I/O MANAGEMENT MENU================="<<endl;
+        cout<<"1. Add I/O Device"<<endl;
+        cout<<"2. Display I/O Devices"<<endl;
+        cout<<"3. Request I/O Operation"<<endl;
+        cout<<"4. Complete I/O Operation"<<endl;
+
+        cout<<"Enter your choice: ";
+        cin>>choice;
+        switch(choice){
+            case 1: addIODevice();
+            break;
+            case 2: displayIODevice();
+            break;
+            case 3: requestIO();
+            break;
+            case 4: completeIO();
+            break;
+            default: cout<<"Invalid Choice!"<<endl;
+        }
+    }while(choice != 4);
+}
 //MAIN FUNCTION
 int main(){
 
@@ -474,14 +714,12 @@ int main(){
                 break;
                 case 4: deadlockManagement();
                 break;
-                case 5: cout<<"\nFile Management Selected"<<endl;
+                case 5: fileManagement();
                 break;
-                case 6: cout<<"\nInput/Output Management Selected"<<endl;
-                break;
-                case 7: cout<<"\nExiting MiniOS."<<endl;
+                case 6: ioManagement();
                 break;
                 default: cout<<"\nInvalid choice.Please Try again."<<endl;
             }
-        }while(choice =! 7);
+        }while(choice =! 6);
 
 }
